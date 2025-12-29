@@ -1,0 +1,64 @@
+# =========================================================
+# docker-compose.yml
+#
+# Файл предназначен для одновременного запуска:
+# - PostgreSQL
+# - Backend (FastAPI)
+# - Frontend (React)
+#
+# Проект запускается одной командой:
+# docker-compose up --build
+# =========================================================
+
+version: "3.9"
+
+services:
+
+  # -----------------------------------------------------
+  # 1. База данных PostgreSQL
+  # -----------------------------------------------------
+  db:
+    image: postgres:15
+    container_name: service_center_db
+    environment:
+      POSTGRES_DB: service_center
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  # -----------------------------------------------------
+  # 2. Backend (FastAPI)
+  # -----------------------------------------------------
+  backend:
+    build: ./backend
+    container_name: service_center_backend
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: service_center
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8000:8000"
+
+  # -----------------------------------------------------
+  # 3. Frontend (React)
+  # -----------------------------------------------------
+  frontend:
+    build: ./frontend
+    container_name: service_center_frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+# ---------------------------------------------------------
+# 4. Volumes
+# ---------------------------------------------------------
+volumes:
+  postgres_data:
